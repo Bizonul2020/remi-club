@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remi Club - Masa de Joc</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="login-screen">
+        <h1>Remi Club</h1>
+        <input type="text" id="player-name" placeholder="Introdu numele tău...">
+        <button id="join-btn">Intră în Cameră</button>
+    </div>
+
+    <div id="game-screen" class="hidden">
+        <div id="top-bar">
+            <div id="players-list"></div>
+            <button id="start-btn">Start Joc</button>
+            <div id="status-text">Așteptăm jucători...</div>
+        </div>
+
+        <div id="table-center">
+            <div class="pile-box">
+                <div id="deck-pile" class="tile back">TEANC (<span id="deck-count">0</span>)</div>
+                <small>Click pentru a trage</small>
+            </div>
+            <div class="pile-box">
+                <div id="discard-pile" class="tile empty">GOL</div>
+                <small>Piesa aruncată</small>
+            </div>
+        </div>
+
+        <div id="board-area">
+            <h3>Tabla Ta (Click pe o piesă ca să o arunci când e rândul tău)</h3>
+            <div id="player-hand"></div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="client.js"></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remi Club - Stil ClubGG</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ECRAN 1: LOGIN / INREGISTRARE -->
+    <div id="auth-screen" class="panel">
+        <h1>🃏 Remi Club</h1>
+        <p>Creează un cont nou sau conectează-te (primul cont creat este Admin)</p>
+        <input type="text" id="auth-user" placeholder="Nume utilizator...">
+        <input type="password" id="auth-pass" placeholder="Parolă...">
+        <button id="auth-btn">Intră în Cont</button>
+    </div>
+
+    <!-- ECRAN 2: LOBBY CLUBURI -->
+    <div id="lobby-screen" class="panel hidden">
+        <h2>Bun venit, <span id="welcome-user"></span>!</h2>
+        <div class="club-actions">
+            <div class="box">
+                <h3>Intră într-un Club</h3>
+                <input type="text" id="join-club-id" placeholder="ID Club (ex: 1234)">
+                <button id="join-club-btn">Intră în Club</button>
+            </div>
+            <div class="box">
+                <h3>Creează Clubul Tău</h3>
+                <input type="text" id="new-club-name" placeholder="Numele Clubului...">
+                <button id="create-club-btn">Creează Club</button>
+            </div>
+        </div>
+        <h3>Cluburile Tale:</h3>
+        <div id="my-clubs-list"></div>
+    </div>
+
+    <!-- ECRAN 3: INTERIORUL CLUBULUI & CASIERIE ADMIN -->
+    <div id="club-screen" class="panel hidden">
+        <div id="club-header">
+            <button id="back-lobby-btn">← Înapoi</button>
+            <h2 id="club-title">Club</h2>
+            <div class="balance-badge">Punctele tale: <strong id="my-points">0</strong></div>
+        </div>
+
+        <div class="club-grid">
+            <div class="box">
+                <h3>Masa de Remi a Clubului</h3>
+                <label>Miză per jucător: </label>
+                <input type="number" id="table-stake" value="100" min="0" step="50" style="width: 90px;">
+                <button id="enter-table-btn">Așază-te la Masă</button>
+            </div>
+
+            <div class="box">
+                <h3>Membri Club & Clasament</h3>
+                <div id="members-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ECRAN 4: MASA DE JOC -->
+    <div id="game-screen" class="hidden">
+        <div id="top-bar">
+            <div id="players-list"></div>
+            <div>POT: <strong id="pot-amount">0</strong> pct</div>
+            <button id="start-btn">Start Joc</button>
+            <div id="status-text">Așteptăm jucători...</div>
+        </div>
+
+        <div id="table-center">
+            <div class="pile-box">
+                <div id="deck-pile" class="tile back">TEANC (<span id="deck-count">0</span>)</div>
+                <small>Click = Trage</small>
+            </div>
+            <div class="pile-box">
+                <div id="discard-pile" class="tile empty">GOL</div>
+                <small>Click = Ia | Trage aici = Aruncă</small>
+            </div>
+            <div class="pile-box">
+                <button id="close-btn" class="close-btn">ÎNCHIDE JOCUL</button>
+                <small>14 piese în formații + 1 jos</small>
+            </div>
+        </div>
+
+        <div id="board-area">
+            <h3>Tabla Ta (Click-Click sau Drag & Drop pentru aranjare)</h3>
+            <div id="board-grid"></div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="client.js"></script>
+</body>
+</html>
