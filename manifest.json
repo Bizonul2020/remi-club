@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "Remi Club",
+  "short_name": "Remi Club",
+  "description": "Joc de Remi Online Multiplayer",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#8c7762",
+  "theme_color": "#18181b",
+  "icons": [
+    {
+      "src": "/joker.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/joker.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

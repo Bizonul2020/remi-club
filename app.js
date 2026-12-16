@@ -6,6 +6,7 @@ const crypto = require('crypto');
 
 const app = express();
 const server = http.createServer(app);
+app.use(express.static(__dirname));
 const io = new Server(server, { transports: ['websocket'], pingInterval: 10000, pingTimeout: 5000 });
 
 app.get('/', (req, res) => { res.set('Cache-Control', 'no-store, no-cache, must-revalidate'); res.sendFile(__dirname + '/index.html'); });
