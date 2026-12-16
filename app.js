@@ -8,7 +8,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-app.get('/', (req, res) => res.sendFile(__dirname + '/index.html'));
+app.get('/', (req, res) => { res.set('Cache-Control', 'no-store, no-cache, must-revalidate'); res.sendFile(__dirname + '/index.html'); });
 app.get('/joker-img', (req, res) => {
   const f = fs.readdirSync(__dirname).find(x => /^(joker|image_).*\.(png|jpg|jpeg|webp)$/i.test(x));
   if (f) res.sendFile(__dirname + '/' + f);

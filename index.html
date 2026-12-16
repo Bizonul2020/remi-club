@@ -99,44 +99,56 @@ $('btn-join-code').onclick=()=>{const code=$('tcode').value.trim().replace('#','
   const sp=$('stric-pop');if(sp){if(st.stricVote&&st.on){sp.classList.remove('hidden');$('stric-title').innerText='🔄 '+st.stricVote.by+' cere STRICAREA JOCULUI!';$('stric-tmr').innerText='⏱️ '+st.stricVote.left+'s';$('stric-status').innerText='Voturi DA: '+st.stricVote.yes.join(', ')+' ('+st.stricVote.yes.length+'/'+st.ps.length+')';const voted=st.spec||st.stricVote.yes.includes(me);$('stric-btns').classList.toggle('hidden',voted);}else sp.classList.add('hidden');}
   const bStr=$('btn-stric');if(bStr)bStr.classList.toggle('hidden',!st.on||!!st.spec);
   if(tm)tm.innerText=(st.on&&st.timeLeft!==undefined)?('⏱️ '+st.timeLeft+'s'):'';if(st.shuffling){jp.classList.add('hidden');sb.classList.add('hidden');tx.innerText='🔀 Se amestecă piesele... ('+(st.shuffleLeft||5)+'s)';}else if(st.win){tx.innerText=st.win;sb.classList.toggle('hidden',!!st.spec);sb.innerText=st.myReady?'⏳ Aștept ceilalți...':'✅ Sunt Gata!';jp.classList.remove('hidden');$('joker-msg').innerText=st.win;}else if(!st.on){jp.classList.add('hidden');const rCnt=st.readyCount||0,tot=st.ps.length;tx.innerText=(st.spec?'[SPECTATOR] ':'')+'Jucători: '+tot+'/4 | Gata: '+rCnt+'/'+tot;sb.classList.toggle('hidden',!!st.spec);sb.innerText=st.myReady?'⏳ Ești Gata ('+rCnt+'/'+tot+')':'✅ Sunt Gata!';}else{jp.classList.add('hidden');sb.classList.add('hidden');tx.innerText=st.spec?'[SPECTATOR] Mută: '+st.cur:(st.turn?(st.dr?'RÂNDUL TĂU: Aruncă sau Închide!':'RÂNDUL TĂU: Trage!'):'Mută: '+st.cur);}['seat-top','seat-left','seat-right','seat-bot'].forEach(id=>$(id).classList.add('hidden'));['cp-tl','cp-tr','cp-br','cp-bl'].forEach(id=>$(id).innerHTML='');if(st.top&&!st.spec)$('cp-bl').innerHTML=tileHTML(st.top);const bifa=op=>!st.on?(' <span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:12px;font-weight:900;margin-left:5px;'+(op.ready?'background:#facc15;color:#111;box-shadow:0 0 8px #facc15':'background:#111;color:#555;border:1px solid #444')+'">✔</span>'):'';if(st.spec){const smap=[['seat-bot','cp-bl'],['seat-right','cp-br'],['seat-top','cp-tr'],['seat-left','cp-tl']];st.ps.forEach((op,idx)=>{const[sid,pid]=smap[idx];const el=$(sid);el.classList.remove('hidden');el.innerHTML=op.n+' ('+op.c+') <b style="color:#facc15">['+op.pts+' pct]</b>'+bifa(op);if(op.last)$(pid).innerHTML=tileHTML(op.last);});}else{const myIdx=st.ps.findIndex(p=>p.n===me);if(myIdx!==-1){const meObj=st.ps[myIdx];if(!st.on){const sbEl=$('seat-bot');sbEl.classList.remove('hidden');sbEl.innerHTML=meObj.n+' (Tu) <b style="color:#facc15">['+meObj.pts+' pct]</b>'+bifa(meObj);}if(st.ps.length>1){const others=new Array();for(let k=1;k<st.ps.length;k++)others.push(st.ps[(myIdx+k)%st.ps.length]);const map=others.length===1?[['seat-top','cp-tl']]:others.length===2?[['seat-right','cp-br'],['seat-left','cp-tl']]:[['seat-right','cp-br'],['seat-top','cp-tr'],['seat-left','cp-tl']];others.forEach((op,idx)=>{const[sid,pid]=map[idx];const el=$(sid);el.classList.remove('hidden');el.innerHTML=op.n+' ('+op.c+') <b style="color:#facc15">['+op.pts+' pct]</b>'+bifa(op);if(op.last)$(pid).innerHTML=tileHTML(op.last);});}}let chg=false;const ids=new Set(st.h.map(t=>t.id));for(let i=0;i<32;i++)if(sl[i]&&!ids.has(sl[i].id)){sl[i]=null;chg=true;}const cur=new Set(sl.filter(Boolean).map(t=>t.id));st.h.forEach(t=>{if(!cur.has(t.id)){const e=sl.findIndex(x=>x===null);if(e!==-1){sl[e]=t;chg=true;}}});if(chg)rb();}});let dragIdx=null;
+const isTouch=('ontouchstart' in window)||(navigator.maxTouchPoints>0);
 function rb(){
   const r0=$('row-0'),r1=$('row-1');
-  r0.innerHTML='';r1.innerHTML='';
+  if(!r0.children.length){
+    for(let i=0;i<32;i++){
+      const s=document.createElement('div');
+      s.className='slot';
+      s.dataset.idx=i;
+      if(!isTouch){
+        s.ondragover=e=>e.preventDefault();
+        s.ondrop=e=>{e.preventDefault();const idx=+s.dataset.idx;if(dragIdx!==null&&dragIdx!==idx){[sl[idx],sl[dragIdx]]=[sl[dragIdx],sl[idx]];dragIdx=null;sel=null;rb();}};
+      }
+      const handleSlot=e=>{
+        const idx=+s.dataset.idx;
+        if(sel!==null&&!sl[idx]){e.preventDefault();[sl[idx],sl[sel]]=[sl[sel],sl[idx]];sel=null;rb();}
+      };
+      if(isTouch)s.ontouchstart=handleSlot;else s.onmousedown=handleSlot;
+      (i<16?r0:r1).appendChild(s);
+    }
+  }
+  const slots=[...r0.children,...r1.children];
   for(let i=0;i<32;i++){
-    const s=document.createElement('div');
-    s.className='slot';
-    s.ondragover=e=>e.preventDefault();
-    s.ondrop=e=>{
-      e.preventDefault();
-      if(dragIdx!==null&&dragIdx!==i){
-        [sl[i],sl[dragIdx]]=[sl[dragIdx],sl[i]];
-        dragIdx=null;sel=null;rb();
+    const s=slots[i],t=sl[i];
+    if(!t){if(s.firstChild)s.innerHTML='';continue;}
+    let d=s.firstChild;
+    const wantCls='tile '+t.c+(sel===i?' selected':'');
+    if(!d||d.dataset.tid!=t.id){
+      s.innerHTML='';
+      d=document.createElement('div');
+      d.dataset.tid=t.id;
+      d.className=wantCls;
+      if(!isTouch){
+        d.draggable=true;
+        d.ondragstart=()=>{dragIdx=i;sel=i;};
+        d.ondragend=()=>{dragIdx=null;};
       }
-    };
-    s.onpointerdown=()=>{
-      if(sel!==null&&!sl[i]){
-        [sl[i],sl[sel]]=[sl[sel],sl[i]];
-        sel=null;rb();
-      }
-    };
-    const t=sl[i];
-    if(t){
-      const d=document.createElement('div');
-      d.className='tile '+t.c+(sel===i?' selected':'');
-      d.draggable=true;
       d.innerHTML=t.c==='joker'?'<svg width="36" height="36" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="27" stroke="#dc2626" stroke-width="4.5"/><path d="M18 27C21 20 27 20 30 27" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/><path d="M34 27C37 20 43 20 46 27" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="28" r="2.2" fill="#dc2626"/><circle cx="40" cy="28" r="2.2" fill="#dc2626"/><circle cx="32" cy="34" r="3" fill="#dc2626"/><path d="M20 40C24 48 40 48 44 40" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/></svg>':('<span class="num">'+t.n+'</span><span class="dot"></span>');
-      d.ondragstart=()=>{dragIdx=i;sel=i;};
-      d.ondragend=()=>{dragIdx=null;};
-      d.onpointerdown=e=>{
+      const tapTile=e=>{
         e.stopPropagation();
-        if(e.detail===2){sel=null;s.emit('disc',{room:tid,tid:t.id});return;}
+        if(isTouch)e.preventDefault();
+        if(!isTouch&&e.detail===2){sel=null;s.emit('disc',{room:tid,tid:t.id});return;}
         if(sel===null){sel=i;rb();}
         else if(sel===i){sel=null;rb();}
         else{[sl[i],sl[sel]]=[sl[sel],sl[i]];sel=null;rb();}
       };
+      if(isTouch)d.ontouchstart=tapTile;else d.onmousedown=tapTile;
       s.appendChild(d);
+    }else if(d.className!==wantCls){
+      d.className=wantCls;
     }
-    (i<16?r0:r1).appendChild(s);
   }
 }
 </script></body></html>
