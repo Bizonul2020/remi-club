@@ -254,12 +254,12 @@ function realStart(r, isReDeal) {
   t.shuffling = false; t.d = deck(); t.atu = t.d.pop();
   t.jokerAtuDouble = Boolean((t.atu && t.atu.c === 'joker') || t.stricDouble);
   t.stricDouble = false; t.p = []; t.win = ''; t.stricVote = null;
-  t.on = true; t.ti = 0; t.dr = true; t.timeLeft = 40;
+  if(!isReDeal){t.dealer=t.dealer===undefined?0:(t.dealer+1)%t.ps.length;}const firstIdx=(t.dealer||0)%t.ps.length;t.on = true; t.ti = firstIdx; t.dr = true; t.timeLeft = 40;
   if (!t.scores) t.scores = {};
   t.ps.forEach((p, i) => {
     if (t.scores[p.u] === undefined) t.scores[p.u] = 0;
     p.ready = false; p.last = null;
-    p.h = t.d.splice(0, i === 0 ? 15 : 14);
+    p.h = t.d.splice(0, i === firstIdx ? 15 : 14);
   });
   save(); bcastL(); bc(r);
 }
