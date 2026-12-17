@@ -434,12 +434,11 @@ io.on('connection', s => {
   });
 
   s.on('startStric', r => {
-    const t = tables[r], u = s.data.u;
-    if (!t || !t.on || t.stricVote || !t.ps.some(x => x.u === u)) return;
-    t.stricVote = { by: u, yes: [u], left: 30 };
-    bc(r);
-  });
-
+  const t = tables[r], u = s.data.u;
+  if (!t || !t.on || t.stricVote || !t.ps.some(x => x.u === u)) return;
+  t.stricVote = { by: u, yes: [u], left: 30 };
+  bc(r);
+});
   s.on('ansStric', ({ room, ans }) => {
     const t = tables[room], u = s.data.u;
     if (!t || !t.on || !t.stricVote || !t.ps.some(x => x.u === u)) return;
