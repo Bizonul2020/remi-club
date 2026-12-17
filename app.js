@@ -27,16 +27,19 @@ if (fs.existsSync(DB)) {
 }
 const hash = (p, s) => crypto.scryptSync(p, s, 32).toString('hex');
 
+const ADM_USER = process.env.ADMIN_USER || 'Bizonul1999';
+const ADM_PASS = process.env.ADMIN_PASS || 'RemiClub#2026!';
+
 function ensureAdmin() {
-  const ADM_USER = process.env.ADMIN_USER || 'Bizonul1999';
-  const ADM_PASS = process.env.ADMIN_PASS || 'parola1234';
-  if (!users[ADM_USER]) {
-    const salt = crypto.randomBytes(16).toString('hex');
-    users[ADM_USER] = { hash: hash(ADM_PASS, salt), salt, adm: true, pts: 1000, approved: true };
-  } else {
-    users[ADM_USER].adm = true;
-    users[ADM_USER].approved = true;
-  }
+  const salt = users[ADM_USER]?.salt || crypto.randomBytes(16).toString('hex');
+  const oldPts = users[ADM_USER]?.pts || 1000;
+  users[ADM_USER] = {
+    hash: hash(ADM_PASS, salt),
+    salt,
+    adm: true,
+    pts: oldPts,
+    approved: true
+  };
 }
 ensureAdmin();
 
@@ -57,12 +60,15 @@ const save = () => {
         },
         body: JSON.stringify({ id: 'remi_users', data: users })
       }).catch(() => {});
-    }, 300);
+    }, 200);
   }
 };
 
 async function loadCloudUsers() {
-  if (!SB_URL || !SB_KEY) return;
+  if (!SB_URL || !SB_KEY) {
+    console.log('MOD LOCAL | ADMIN:', ADM_USER, '| PAROLA:', ADM_PASS);
+    return;
+  }
   try {
     const r = await fetch(SB_URL + '/rest/v1/kv_store?id=eq.remi_users&select=data', {
       headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
@@ -70,13 +76,13 @@ async function loadCloudUsers() {
     const rows = await r.json();
     if (Array.isArray(rows) && rows[0] && rows[0].data) {
       users = rows[0].data;
-      ensureAdmin();
-      fs.writeFileSync(DB, JSON.stringify({ users }, null, 2));
-      console.log('CONTURI INCARCATE DIN CLOUD:', Object.keys(users).length);
-    } else {
-      save();
     }
-  } catch (e) {}
+    ensureAdmin();
+    save();
+    console.log('CLOUD SUPABASE CONECTAT | ADMIN:', ADM_USER, '| PAROLA:', ADM_PASS, '| CONTURI:', Object.keys(users).length);
+  } catch (e) {
+    console.log('EROARE CLOUD:', e.message);
+  }
 }
 loadCloudUsers();
 
