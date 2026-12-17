@@ -253,7 +253,7 @@ function realStart(r, isReDeal) {
   }
   t.shuffling = false; t.d = deck(); t.atu = t.d.pop();
   t.jokerAtuDouble = Boolean((t.atu && t.atu.c === 'joker') || t.stricDouble);
-  t.stricDouble = false; t.p = []; t.win = ''; t.stricVote = null;
+  t.stricDouble = false; t.p = []; t.win = ''; t.winGs = null; t.stricVote = null;
   if(!isReDeal){t.dealer=t.dealer===undefined?0:(t.dealer+1)%t.ps.length;}const firstIdx=(t.dealer||0)%t.ps.length;t.on = true; t.ti = firstIdx; t.dr = true; t.timeLeft = 40;
   if (!t.scores) t.scores = {};
   t.ps.forEach((p, i) => {
@@ -312,7 +312,7 @@ function bc(r) {
     dc: t.d.length, target: t.target || 5, scores: t.scores || {},
     on: t.on, isDouble: !!t.jokerAtuDouble, stricVote: t.stricVote,
     shuffling: !!t.shuffling, shuffleLeft: t.shuffleLeft || 0,
-    readyCount: rCnt, timeLeft: t.timeLeft || 40, win: t.win, dr: t.dr,
+    readyCount: rCnt, timeLeft: t.timeLeft || 40, win: t.win, winGs: t.winGs || null, dr: t.dr,
     cur: t.ps[t.ti] ? t.ps[t.ti].u : '',
     top: t.p.length ? t.p[t.p.length - 1] : null, atu: t.atu || null
   };
@@ -523,9 +523,10 @@ s.on('drawD', r => {
     if (gs.reduce((a, b) => a + b.length, 0) !== 15) return s.emit('err', 'Ai nevoie de 15 piese!');
     const optLaFel = gs.some(g => g.length >= 8 && new Set(g.filter(x => !isW(x, t.atu)).map(x => x.n)).size <= 1);
     const pairs = gs.filter(g => g.length === 2), singles = gs.filter(g => g.length === 1), formGroups = gs.filter(g => g.length >= 3);
+    const fourDubleFirstHand = Boolean(p.firstTurn && pairs.length >= 4 && pairs.every(g => isW(g[0], t.atu) || isW(g[1], t.atu) || (g[0].n === g[1].n && g[0].c === g[1].c)));
     const dubleWin = pairs.length === 7 && singles.length === 1 && pairs.every(g => isW(g[0], t.atu) || isW(g[1], t.atu) || (g[0].n === g[1].n && g[0].c === g[1].c));
     const culHandWin = singles.length === 1 && isAllSameColorHand(formGroups, t.atu); const formWin = culHandWin || (singles.length === 1 && formGroups.reduce((a, b) => a + b.length, 0) === 14 && formGroups.every(g => valid(g, t.atu)));
-    if (!optLaFel && !dubleWin && !formWin) return s.emit('err', 'Formații invalide!');
+    if (!optLaFel && !dubleWin && !fourDubleFirstHand && !formWin) return s.emit('err', 'Formații invalide!');
     t.on = false;
     const base = t.target || 5;
     const isMoz = formGroups.some(g => isMozaic(g));
@@ -543,9 +544,9 @@ s.on('drawD', r => {
     const free = singles[0]?.[0];
     const closedJ = Boolean(free && free.c === 'joker');
     let mult = 1, tip = 'MINIM';
-    if (isCul || isGrand || dubleWin || optLaFel) {
+    if (isCul || isGrand || dubleWin || fourDubleFirstHand || optLaFel) {
       mult = 6;
-      tip = isCul ? 'SPECIAL (Culoare)' : isGrand ? 'SPECIAL (Grand Careu)' : dubleWin ? 'SPECIAL (7 Duble)' : 'SPECIAL (8 la fel)';
+      tip = isCul ? 'SPECIAL (Culoare)' : isGrand ? 'SPECIAL (Grand Careu)' : dubleWin ? 'SPECIAL (7 Duble)' : fourDubleFirstHand ? 'SPECIAL (4 Duble la prima mână)' : 'SPECIAL (8 la fel)';
     } else if (isBete || closedJ) {
       mult = 3;
       tip = isBete ? 'MAXIM (Bețe)' : 'JOKER PE LIBER (15)';
@@ -568,7 +569,7 @@ s.on('drawD', r => {
     });
     users[p.u].pts = (users[p.u].pts || 0) + tot;
     if (closedJ) t.stricDouble = true;
-    t.win = p.u + ' — ' + tip + ' (' + handPts + '/jucător) | Încasat: +' + tot + '!';
+    t.winGs = gs; t.win = p.u + ' — ' + tip + ' (' + handPts + '/jucător) | Încasat: +' + tot + '!';
     save(); bcastL(); bc(room);
   });
 });
