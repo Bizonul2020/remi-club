@@ -12,6 +12,7 @@ const io = new Server(server, { transports: ['polling', 'websocket'], pingInterv
 app.get('/', (req, res) => { res.set('Cache-Control', 'no-store, no-cache, must-revalidate'); res.sendFile(__dirname + '/index.html'); });
 app.get('/manifest.json',(q,r)=>r.json({id:'/',name:'Remi Club',short_name:'Remi Club',start_url:'/',display:'fullscreen',orientation:'landscape',background_color:'#8c7762',theme_color:'#18181b',icons:[{src:'/joker-img',sizes:'512x512',type:'image/png',purpose:'any maskable'}]}));
 app.get('/sw.js',(q,r)=>{r.type('application/javascript');r.send('self.addEventListener("fetch",()=>{});');});
+app.get('/status-db',(q,r)=>r.json({status:lastDbStatus,conturi:Object.keys(users)}));
 app.get('/joker-img', (req, res) => {
   const f = fs.readdirSync(__dirname).find(x => /^(joker|image_).*\.(png|jpg|jpeg|webp)$/i.test(x));
   if (f) res.sendFile(__dirname + '/' + f);
@@ -43,45 +44,45 @@ function ensureAdmin() {
 }
 ensureAdmin();
 
-let saveTimer = null;
-const save = () => {
+const sbHeaders = () => {
+  const h = { 'apikey': SB_KEY, 'Content-Type': 'application/json' };
+  if (!SB_KEY.startsWith('sb_')) h['Authorization'] = 'Bearer ' + SB_KEY;
+  return h;
+};
+
+let lastDbStatus = 'Neincercat';
+const save = async () => {
   ensureAdmin();
   try { fs.writeFileSync(DB, JSON.stringify({ users }, null, 2)); } catch (e) {}
   if (SB_URL && SB_KEY) {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      fetch(SB_URL + '/rest/v1/kv_store', {
+    try {
+      const res = await fetch(SB_URL + '/rest/v1/kv_store', {
         method: 'POST',
-        headers: {
-          'apikey': SB_KEY,
-          'Authorization': 'Bearer ' + SB_KEY,
-          'Content-Type': 'application/json',
-          'Prefer': 'resolution=merge-duplicates'
-        },
+        headers: { ...sbHeaders(), 'Prefer': 'resolution=merge-duplicates,return=minimal' },
         body: JSON.stringify({ id: 'remi_users', data: users })
-      }).catch(() => {});
-    }, 200);
+      });
+      lastDbStatus = res.ok ? ('OK SALVAT (' + Object.keys(users).length + ' conturi)') : ('EROARE ' + res.status + ': ' + await res.text());
+    } catch (e) {
+      lastDbStatus = 'EROARE RETEA: ' + e.message;
+    }
   }
 };
 
 async function loadCloudUsers() {
-  if (!SB_URL || !SB_KEY) {
-    console.log('MOD LOCAL | ADMIN:', ADM_USER, '| PAROLA:', ADM_PASS);
-    return;
-  }
+  if (!SB_URL || !SB_KEY) { lastDbStatus = 'LIPSA CHEI SUPABASE IN RENDER'; return; }
   try {
     const r = await fetch(SB_URL + '/rest/v1/kv_store?id=eq.remi_users&select=data', {
-      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+      headers: sbHeaders()
     });
+    if (!r.ok) { lastDbStatus = 'EROARE CITIRE ' + r.status + ': ' + await r.text(); return; }
     const rows = await r.json();
     if (Array.isArray(rows) && rows[0] && rows[0].data) {
       users = rows[0].data;
     }
     ensureAdmin();
-    save();
-    console.log('CLOUD SUPABASE CONECTAT | ADMIN:', ADM_USER, '| PAROLA:', ADM_PASS, '| CONTURI:', Object.keys(users).length);
+    await save();
   } catch (e) {
-    console.log('EROARE CLOUD:', e.message);
+    lastDbStatus = 'EROARE LOAD: ' + e.message;
   }
 }
 loadCloudUsers();
@@ -329,7 +330,7 @@ io.on('connection', s => {
   s.on('auth', ({ u, p, mode }) => {
     if (!u || !p || u.length < 3 || p.length < 4) return s.emit('err', 'Nume min 3, parolă min 4!');
     if (mode === 'register') {
-      if (users[u]) return s.emit('err', 'Nume folosit!');
+      if (users[u]) return s.emit('err', 'Acest nume de utilizator este deja folosit! Alege alt nume.');
       const salt = crypto.randomBytes(16).toString('hex');
       const adm = !Object.keys(users).length;
       users[u] = { hash: hash(p, salt), salt, adm, pts: 0, approved: adm };
