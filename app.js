@@ -19,12 +19,66 @@ app.get('/joker-img', (req, res) => {
 });
 
 const DB = __dirname + '/db.json';
+const SB_URL = process.env.SUPABASE_URL || '';
+const SB_KEY = process.env.SUPABASE_KEY || '';
 let users = {};
 if (fs.existsSync(DB)) {
   try { users = JSON.parse(fs.readFileSync(DB, 'utf8')).users || {}; } catch (e) {}
 }
-const save = () => fs.writeFileSync(DB, JSON.stringify({ users }, null, 2));
 const hash = (p, s) => crypto.scryptSync(p, s, 32).toString('hex');
+
+function ensureAdmin() {
+  const ADM_USER = process.env.ADMIN_USER || 'Bizonul1999';
+  const ADM_PASS = process.env.ADMIN_PASS || 'parola1234';
+  if (!users[ADM_USER]) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    users[ADM_USER] = { hash: hash(ADM_PASS, salt), salt, adm: true, pts: 1000, approved: true };
+  } else {
+    users[ADM_USER].adm = true;
+    users[ADM_USER].approved = true;
+  }
+}
+ensureAdmin();
+
+let saveTimer = null;
+const save = () => {
+  ensureAdmin();
+  try { fs.writeFileSync(DB, JSON.stringify({ users }, null, 2)); } catch (e) {}
+  if (SB_URL && SB_KEY) {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      fetch(SB_URL + '/rest/v1/kv_store', {
+        method: 'POST',
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': 'Bearer ' + SB_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates'
+        },
+        body: JSON.stringify({ id: 'remi_users', data: users })
+      }).catch(() => {});
+    }, 300);
+  }
+};
+
+async function loadCloudUsers() {
+  if (!SB_URL || !SB_KEY) return;
+  try {
+    const r = await fetch(SB_URL + '/rest/v1/kv_store?id=eq.remi_users&select=data', {
+      headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY }
+    });
+    const rows = await r.json();
+    if (Array.isArray(rows) && rows[0] && rows[0].data) {
+      users = rows[0].data;
+      ensureAdmin();
+      fs.writeFileSync(DB, JSON.stringify({ users }, null, 2));
+      console.log('CONTURI INCARCATE DIN CLOUD:', Object.keys(users).length);
+    } else {
+      save();
+    }
+  } catch (e) {}
+}
+loadCloudUsers();
 
 const tables = {};
 [5, 10, 20].forEach((b, g) => {
