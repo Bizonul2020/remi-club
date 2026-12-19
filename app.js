@@ -236,7 +236,7 @@ function bcastL() {
   io.sockets.sockets.forEach(s => { if (s.data.u) sendL(s); });
 }
 
-function realStart(r, isReDeal) {
+function realStart(r, isReDeal = false) {
   const t = tables[r];
   if (!t || t.ps.length < 2) return;
   if (!isReDeal) {
@@ -254,7 +254,7 @@ function realStart(r, isReDeal) {
   }
   t.shuffling = false; t.d = deck(); t.atu = t.d.pop();
   t.jokerAtuDouble = Boolean((t.atu && t.atu.c === 'joker') || t.stricDouble);
-  t.stricDouble = false; t.p = []; t.winRack = Array.isArray(rack) ? rack : null; t.win = ''; t.winGs = null; t.stricVote = null;
+  t.stricDouble = false; t.p = []; t.win = ''; t.winGs = null; t.winRack = null; t.stricVote = null;
   if(!isReDeal){t.dealer=t.dealer===undefined?0:(t.dealer+1)%t.ps.length;}const firstIdx=(t.dealer||0)%t.ps.length;t.on = true; t.ti = firstIdx; t.dr = true; t.timeLeft = 40;
   if (!t.scores) t.scores = {};
   t.ps.forEach((p, i) => {
