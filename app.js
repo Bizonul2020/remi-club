@@ -254,7 +254,7 @@ function realStart(r, isReDeal) {
   }
   t.shuffling = false; t.d = deck(); t.atu = t.d.pop();
   t.jokerAtuDouble = Boolean((t.atu && t.atu.c === 'joker') || t.stricDouble);
-  t.stricDouble = false; t.p = []; t.win = ''; t.winGs = null; t.stricVote = null;
+  t.stricDouble = false; t.p = []; t.winRack = Array.isArray(rack) ? rack : null; t.win = ''; t.winGs = null; t.stricVote = null;
   if(!isReDeal){t.dealer=t.dealer===undefined?0:(t.dealer+1)%t.ps.length;}const firstIdx=(t.dealer||0)%t.ps.length;t.on = true; t.ti = firstIdx; t.dr = true; t.timeLeft = 40;
   if (!t.scores) t.scores = {};
   t.ps.forEach((p, i) => {
@@ -313,7 +313,7 @@ function bc(r) {
     dc: t.d.length, target: t.target || 5, scores: t.scores || {},
     on: t.on, isDouble: !!t.jokerAtuDouble, stricVote: t.stricVote,
     shuffling: !!t.shuffling, shuffleLeft: t.shuffleLeft || 0,
-    readyCount: rCnt, timeLeft: t.timeLeft || 40, win: t.win, winGs: t.winGs || null, dr: t.dr,
+    readyCount: rCnt, timeLeft: t.timeLeft || 40, win: t.win, winRack: t.winRack || null, winGs: t.winGs || null, dr: t.dr,
     cur: t.ps[t.ti] ? t.ps[t.ti].u : '',
     top: t.p.length ? t.p[t.p.length - 1] : null, atu: t.atu || null
   };
@@ -515,7 +515,7 @@ s.on('drawD', r => {
     }
   });
 
-  s.on('close', ({ room, gs }) => {
+  s.on('close', ({ room, gs, rack }) => {
     const t = tables[room];
     if (!t || !t.on) return;
     const p = t.ps[t.ti];
