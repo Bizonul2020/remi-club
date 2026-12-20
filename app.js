@@ -350,7 +350,7 @@ io.on('connection', s => {
     const id = String(Math.floor(1000 + Math.random() * 9000));
     tables[id] = {
       id, name, ps: [], d: [], p: [], on: false, ti: 0, dr: false,
-      st: st || 100, target: [1, 2, 5, 10, 20].includes(+target) ? +target : 5,
+      t.winRack = Array.isArray(rack) ? rack : null; t.winGs = gs; t.win = p.u + ' — ' + tip + ' (' + handPts + '/jucător) | Încasat: +' + tot + '!';
       scores: {}, specs: [], win: '', atu: null
     };
     bcastL();
