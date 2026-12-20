@@ -3,12 +3,10 @@ const http = require('http');
 const { Server } = require('socket.io');
 const fs = require('fs');
 const crypto = require('crypto');
-
 const app = express();
 const server = http.createServer(app);
 app.use(express.static(__dirname));
 const io = new Server(server, { transports: ['polling', 'websocket'], pingInterval: 10000, pingTimeout: 5000 });
-
 app.get('/', (req, res) => { res.set('Cache-Control', 'no-store, no-cache, must-revalidate'); res.sendFile(__dirname + '/index.html'); });
 app.get('/manifest.json',(q,r)=>r.json({id:'/',name:'Remi Club',short_name:'Remi Club',start_url:'/',display:'fullscreen',orientation:'landscape',background_color:'#8c7762',theme_color:'#18181b',icons:[{src:'/joker-img',sizes:'512x512',type:'image/png',purpose:'any maskable'}]}));
 app.get('/sw.js',(q,r)=>{r.type('application/javascript');r.send('self.addEventListener("fetch",()=>{});');});
@@ -18,7 +16,6 @@ app.get('/joker-img', (req, res) => {
   if (f) res.sendFile(__dirname + '/' + f);
   else res.status(404).end();
 });
-
 const DB = __dirname + '/db.json';
 const SB_URL = process.env.SUPABASE_URL || '';
 const SB_KEY = process.env.SUPABASE_KEY || '';
