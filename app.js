@@ -575,3 +575,11 @@ s.on('drawD', r => {
 });
 
 server.listen(process.env.PORT || 3000, () => console.log('GATA PE http://localhost:3000'));
+    t.winRack = Array.isArray(rack) ? rack : null;
+    t.winGs = gs;
+    t.win = p.u + ' — ' + tip + ' (' + handPts + '/jucător) | Încasat: +' + tot + '!';
+    save(); bcastL(); bc(room);
+  });
+});
+
+server.listen(process.env.PORT || 3000, () => console.log('GATA PE http://localhost:3000'));
