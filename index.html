@@ -79,16 +79,55 @@ button{background:linear-gradient(#facc15,#d97706);color:#111;font-weight:bold;c
 <div id="joker-pop" class="hidden"><div class="panel"><div id="win-txt" style="font-size:19px;font-weight:900;color:#facc15;margin-bottom:8px"></div><div id="win-tiles"></div><button id="btn-next-round" style="margin-top:8px">Continuă</button></div></div>
 <script src="/socket.io/socket.io.js"></script>
 <script>
-const $=id=>document.getElementById(id),s=io({transports:["polling","websocket"]});
+function $(id){return document.getElementById(id);}
+const s=io({transports:Array.of("polling","websocket")});
 let tid="",myU="",isAdm=false,sl=new Array(32).fill(null),sel=null,myT=false,dr=false,hasTop=false,locTime=40,locOn=false,dragIdx=null,tStart=null,tMov=false,gh=null;
-function tileHTML(t){if(!t)return"";if(t.c==="joker")return'<div class="tile joker"><span class="num">☺</span><span class="dot"></span></div>';return'<div class="tile '+t.c+'"><span class="num">'+t.n+'</span><span class="dot"></span></div>';}
-setInterval(()=>{if(locOn&&locTime>0){locTime--;$("turn-tmr").innerText="⏱️ "+locTime+"s";}},1000);
-s.on("connect",()=>{$("auth-msg").style.color="#4ade80";$("auth-msg").innerText="🟢 Server online — poți intra!";});
-s.on("err",m=>{$("auth-msg").style.background="#7f1d1d";$("auth-msg").innerText="⚠️ "+m;alert(m);});
-$("btn-login").onclick=()=>s.emit("auth",{u:$("u-in").value,p:$("p-in").value,reg:false});
-$("btn-reg").onclick=()=>s.emit("auth",{u:$("u-in").value,p:$("p-in").value,reg:true});
-$("btn-logout").onclick=()=>location.reload();
-$("btn-adm").onclick=()=>$("adm-box").classList.toggle("hidden");
-$("btn-s-yes").onclick=()=>s.emit("ansStric",{room:tid,v:true});
-$("btn-s-no").onclick=()=>s.emit("ansStric",{room:tid,v:false});
-s.on("ok",d=>{myU=d.u;isAdm=d.adm;$("auth-panel").classList.add("hidden");$("lobby-panel").classList.remove("hidden");$("user-hdr").innerText=(isAdm?"👑 ":"👤 ")+myU+" ("+d.pts+" pct)";if(isAdm)$("btn-adm").classList.remove("hidden");});
+
+function makeTileEl(t){
+  const d=document.createElement("div");
+  d.className="tile "+t.c;
+  const num=document.createElement("span");
+  num.className="num";
+  num.innerText=t.c==="joker"?"☺":String(t.n);
+  const dot=document.createElement("span");
+  dot.className="dot";
+  d.appendChild(num);
+  d.appendChild(dot);
+  return d;
+}
+
+function setSlotTile(el,t){
+  el.innerHTML="";
+  if(t)el.appendChild(makeTileEl(t));
+}
+
+setInterval(function(){
+  if(locOn&&locTime!==0){locTime--;$("turn-tmr").innerText="⏱️ "+locTime+"s";}
+},1000);
+
+s.on("connect",function(){
+  $("auth-msg").style.color="#4ade80";
+  $("auth-msg").innerText="🟢 Server online — poți intra!";
+});
+
+s.on("err",function(m){
+  $("auth-msg").style.background="#7f1d1d";
+  $("auth-msg").innerText="⚠️ "+m;
+  alert(m);
+});
+
+$("btn-login").onclick=function(){s.emit("auth",{u:$("u-in").value,p:$("p-in").value,reg:false});};
+$("btn-reg").onclick=function(){s.emit("auth",{u:$("u-in").value,p:$("p-in").value,reg:true});};
+$("btn-logout").onclick=function(){location.reload();};
+$("btn-adm").onclick=function(){$("adm-box").classList.toggle("hidden");};
+$("btn-s-yes").onclick=function(){s.emit("ansStric",{room:tid,v:true});};
+$("btn-s-no").onclick=function(){s.emit("ansStric",{room:tid,v:false});};
+
+s.on("ok",function(d){
+  myU=d.u;isAdm=d.adm;
+  $("auth-panel").classList.add("hidden");
+  $("lobby-panel").classList.remove("hidden");
+  $("user-hdr").innerText=(isAdm?"👑 ":"👤 ")+myU+" ("+d.pts+" pct)";
+  if(isAdm)$("btn-adm").classList.remove("hidden");
+});
+
