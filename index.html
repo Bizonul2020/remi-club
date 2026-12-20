@@ -39,95 +39,40 @@ button{background:linear-gradient(#facc15,#d97706);color:#111;font-weight:bold;c
 </style>
 </head>
 <body>
-<div id="auth-panel" class="panel">
-<h2>👑 Remi Club</h2>
-<div id="auth-msg" style="background:#1e293b;color:#facc15;padding:7px;border-radius:8px;margin-bottom:8px;font-weight:bold">⏳ Se conectează la server...</div>
-<input id="u-in" placeholder="Nume utilizator"><br>
-<input id="p-in" type="password" placeholder="Parolă"><br>
-<button id="btn-login">Intră</button>
-<button id="btn-reg" style="background:#38bdf8">Creează Cont Nou</button>
-</div>
-<div id="lobby-panel" class="panel hidden">
-<div style="display:flex;justify-content:space-between;align-items:center">
-<h3 id="user-hdr" style="margin:0"></h3>
-<div><button id="btn-adm" class="hidden" style="background:#a855f7;color:#fff">👑 Casierie</button><button id="btn-logout" style="background:#64748b;color:#fff">Ieși</button></div>
-</div>
-<div id="adm-box" class="box hidden"><h4>👑 Casierie Live</h4><div id="adm-list" style="max-height:200px;overflow-y:auto;text-align:left;font-size:13px"></div></div>
-<div id="tables-list" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"></div>
-</div>
-<div id="game-screen" class="hidden">
-<div id="top-hud">
-<div id="hud-scores" style="font-size:11px;color:#4ade80;font-weight:bold"></div>
-<div style="font-size:12px;font-weight:bold"><span id="turn-lbl"></span> <span id="turn-tmr" style="color:#facc15"></span> <span id="dbl-badge" class="hidden" style="background:#ea580c;padding:2px 5px;border-radius:5px">🔥 x2</span></div>
-<div><button id="btn-stric">🔄 Stric Joc</button><button id="btn-leave">Ieși</button></div>
-</div>
-<div id="seat-top" class="seat hidden"></div>
-<div id="seat-tr" class="seat hidden"></div>
-<div id="seat-left" class="seat hidden"></div>
-<div id="seat-right" class="seat hidden"></div>
-<div id="my-turn-arrow" class="hidden">⬅️</div>
-<div id="cp-tl" class="corner-pile"></div>
-<div id="cp-tr" class="corner-pile"></div>
-<div id="cp-bl" class="corner-pile"></div>
-<div id="cp-br" class="corner-pile"></div>
-<div id="center-area"><div id="atu-slot"></div><div id="deck-pile" class="tile back"><span id="deck-cnt">73</span></div></div>
-<div id="stric-box" class="panel hidden" style="position:fixed;top:25%;left:50%;transform:translateX(-50%);z-index:900;width:280px"><h4 id="stric-txt">Vot Stric Joc</h4><button id="btn-s-yes">✅ DA</button><button id="btn-s-no" style="background:#ef4444;color:#fff">❌ NU</button></div>
-<div id="ready-box" class="panel hidden" style="position:fixed;top:30%;left:50%;transform:translateX(-50%);z-index:800;width:260px"><h4 id="ready-txt">Așteptăm jucătorii...</h4><button id="btn-ready">✅ SUNT GATA</button></div>
-<button id="btn-close">ÎNCHIDE JOCUL</button>
-<div id="rack-wrap"><div id="row-0" class="rack-row"></div><div id="row-1" class="rack-row"></div></div>
-</div>
+<div id="auth-panel" class="panel"><h2>👑 Remi Club</h2><div id="auth-msg" style="background:#1e293b;color:#facc15;padding:7px;border-radius:8px;margin-bottom:8px;font-weight:bold">⏳ Se conectează la server...</div><input id="u-in" placeholder="Nume utilizator"><br><input id="p-in" type="password" placeholder="Parolă"><br><button id="btn-login">Intră</button><button id="btn-reg" style="background:#38bdf8">Creează Cont Nou</button></div>
+<div id="lobby-panel" class="panel hidden"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="user-hdr" style="margin:0"></h3><div><button id="btn-adm" class="hidden" style="background:#a855f7;color:#fff">👑 Casierie</button><button id="btn-logout" style="background:#64748b;color:#fff">Ieși</button></div></div><div id="adm-box" class="box hidden"><h4>👑 Casierie Live</h4><div id="adm-list" style="max-height:200px;overflow-y:auto;text-align:left;font-size:13px"></div></div><div id="tables-list" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"></div></div>
+<div id="game-screen" class="hidden"><div id="top-hud"><div id="hud-scores" style="font-size:11px;color:#4ade80;font-weight:bold"></div><div style="font-size:12px;font-weight:bold"><span id="turn-lbl"></span> <span id="turn-tmr" style="color:#facc15"></span> <span id="dbl-badge" class="hidden" style="background:#ea580c;padding:2px 5px;border-radius:5px">🔥 x2</span></div><div><button id="btn-stric">🔄 Stric Joc</button><button id="btn-leave">Ieși</button></div></div><div id="seat-top" class="seat hidden"></div><div id="seat-tr" class="seat hidden"></div><div id="seat-left" class="seat hidden"></div><div id="seat-right" class="seat hidden"></div><div id="my-turn-arrow" class="hidden">⬅️</div><div id="cp-tl" class="corner-pile"></div><div id="cp-tr" class="corner-pile"></div><div id="cp-bl" class="corner-pile"></div><div id="cp-br" class="corner-pile"></div><div id="center-area"><div id="atu-slot"></div><div id="deck-pile" class="tile back"><span id="deck-cnt">73</span></div></div><div id="stric-box" class="panel hidden" style="position:fixed;top:25%;left:50%;transform:translateX(-50%);z-index:900;width:280px"><h4 id="stric-txt">Vot Stric Joc</h4><button id="btn-s-yes">✅ DA</button><button id="btn-s-no" style="background:#ef4444;color:#fff">❌ NU</button></div><div id="ready-box" class="panel hidden" style="position:fixed;top:30%;left:50%;transform:translateX(-50%);z-index:800;width:260px"><h4 id="ready-txt">Așteptăm jucătorii...</h4><button id="btn-ready">✅ SUNT GATA</button></div><button id="btn-close">ÎNCHIDE JOCUL</button><div id="rack-wrap"><div id="row-0" class="rack-row"></div><div id="row-1" class="rack-row"></div></div></div>
 <div id="joker-pop" class="hidden"><div class="panel"><div id="win-txt" style="font-size:19px;font-weight:900;color:#facc15;margin-bottom:8px"></div><div id="win-tiles"></div><button id="btn-next-round" style="margin-top:8px">Continuă</button></div></div>
 <script src="/socket.io/socket.io.js"></script>
 <script>
 function $(id){return document.getElementById(id);}
-const s=io({transports:Array.of("polling","websocket")});
+const s=io({transports:["polling","websocket"]});
 let tid="",myU="",isAdm=false,sl=new Array(32).fill(null),sel=null,myT=false,dr=false,hasTop=false,locTime=40,locOn=false,dragIdx=null,tStart=null,tMov=false,gh=null;
-
-function makeTileEl(t){
-  const d=document.createElement("div");
-  d.className="tile "+t.c;
-  const num=document.createElement("span");
-  num.className="num";
-  num.innerText=t.c==="joker"?"☺":String(t.n);
-  const dot=document.createElement("span");
-  dot.className="dot";
-  d.appendChild(num);
-  d.appendChild(dot);
-  return d;
-}
-
-function setSlotTile(el,t){
-  el.innerHTML="";
-  if(t)el.appendChild(makeTileEl(t));
-}
-
-setInterval(function(){
-  if(locOn&&locTime!==0){locTime--;$("turn-tmr").innerText="⏱️ "+locTime+"s";}
-},1000);
-
-s.on("connect",function(){
-  $("auth-msg").style.color="#4ade80";
-  $("auth-msg").innerText="🟢 Server online — poți intra!";
-});
-
-s.on("err",function(m){
-  $("auth-msg").style.background="#7f1d1d";
-  $("auth-msg").innerText="⚠️ "+m;
-  alert(m);
-});
-
-$("btn-login").onclick=function(){s.emit("auth",{u:$("u-in").value,p:$("p-in").value,reg:false});};
-$("btn-reg").onclick=function(){s.emit("auth",{u:$("u-in").value,p:$("p-in").value,reg:true});};
-$("btn-logout").onclick=function(){location.reload();};
-$("btn-adm").onclick=function(){$("adm-box").classList.toggle("hidden");};
-$("btn-s-yes").onclick=function(){s.emit("ansStric",{room:tid,v:true});};
-$("btn-s-no").onclick=function(){s.emit("ansStric",{room:tid,v:false});};
-
-s.on("ok",function(d){
-  myU=d.u;isAdm=d.adm;
-  $("auth-panel").classList.add("hidden");
-  $("lobby-panel").classList.remove("hidden");
-  $("user-hdr").innerText=(isAdm?"👑 ":"👤 ")+myU+" ("+d.pts+" pct)";
-  if(isAdm)$("btn-adm").classList.remove("hidden");
-});
-
+function makeTileEl(t){const d=document.createElement("div");d.className="tile "+t.c;const n=document.createElement("span");n.className="num";n.innerText=t.c==="joker"?"☺":String(t.n);const o=document.createElement("span");o.className="dot";d.appendChild(n);d.appendChild(o);return d;}
+function setSlotTile(el,t){el.innerHTML="";if(t)el.appendChild(makeTileEl(t));}
+setInterval(()=>{if(locOn&&locTime>0){locTime--;$("turn-tmr").innerText="⏱️ "+locTime+"s";}},1000);
+s.on("connect",()=>{$("auth-msg").style.color="#4ade80";$("auth-msg").innerText="🟢 Server online — poți intra!";});
+s.on("err",m=>{$("auth-msg").style.background="#7f1d1d";$("auth-msg").innerText="⚠️ "+m;alert(m);});
+$("btn-login").onclick=()=>s.emit("auth",{u:$("u-in").value,p:$("p-in").value,reg:false});
+$("btn-reg").onclick=()=>s.emit("auth",{u:$("u-in").value,p:$("p-in").value,reg:true});
+$("btn-logout").onclick=()=>location.reload();
+$("btn-adm").onclick=()=>$("adm-box").classList.toggle("hidden");
+$("btn-s-yes").onclick=()=>s.emit("ansStric",{room:tid,v:true});
+$("btn-s-no").onclick=()=>s.emit("ansStric",{room:tid,v:false});
+s.on("ok",d=>{myU=d.u;isAdm=d.adm;$("auth-panel").classList.add("hidden");$("lobby-panel").classList.remove("hidden");$("user-hdr").innerText=(isAdm?"👑 ":"👤 ")+myU+" ("+d.pts+" pct)";if(isAdm)$("btn-adm").classList.remove("hidden");});
+s.on("admData",list=>{const b=$("adm-list");b.innerHTML="";list.forEach(x=>{const r=document.createElement("div");r.style.cssText="display:flex;justify-content:space-between;align-items:center;padding:5px;border-bottom:1px solid #444";const sp=document.createElement("span");sp.innerText=x.u+" ("+x.pts+" pct) "+(x.approved?"✅":"⏳");r.appendChild(sp);const d=document.createElement("div");if(!x.approved){const ba=document.createElement("button");ba.innerText="Aprobă";ba.onclick=()=>s.emit("admAct",{act:"app",u:x.u});d.appendChild(ba);}const bp=document.createElement("button");bp.innerText="+500";bp.onclick=()=>s.emit("admAct",{act:"pts",u:x.u,v:500});d.appendChild(bp);const bm=document.createElement("button");bm.innerText="-500";bm.style.background="#ef4444";bm.style.color="#fff";bm.onclick=()=>s.emit("admAct",{act:"pts",u:x.u,v:-500});d.appendChild(bm);r.appendChild(d);b.appendChild(r);});});
+s.on("tables",ts=>{const el=$("tables-list");el.innerHTML="";ts.forEach(t=>{const d=document.createElement("div");d.className="box";const i=document.createElement("div");i.innerText=t.name+" | "+t.bet+" pct | "+t.cnt+"/4";d.appendChild(i);const bj=document.createElement("button");bj.innerText="Joacă";bj.onclick=()=>s.emit("join",{room:t.id,spec:false});const bs=document.createElement("button");bs.innerText="👁️";bs.style.background="#64748b";bs.style.color="#fff";bs.onclick=()=>s.emit("join",{room:t.id,spec:true});d.appendChild(bj);d.appendChild(bs);el.appendChild(d);});});
+s.on("joined",id=>{tid=id;sl=new Array(32).fill(null);sel=null;$("lobby-panel").classList.add("hidden");$("game-screen").classList.remove("hidden");rb();});
+$("btn-leave").onclick=()=>{s.emit("leave",tid);$("game-screen").classList.add("hidden");$("lobby-panel").classList.remove("hidden");};
+$("btn-ready").onclick=()=>s.emit("ready",tid);
+$("btn-stric").onclick=()=>s.emit("startStric",tid);
+$("btn-next-round").onclick=()=>$("joker-pop").classList.add("hidden");
+$("deck-pile").onclick=()=>{if(myT&&!dr)s.emit("drawD",tid);};
+$("atu-slot").onclick=()=>{if(myT&&!dr)s.emit("drawAtu",tid);};
+$("cp-bl").onclick=()=>{if(myT&&!dr&&hasTop)s.emit("drawP",tid);};
+$("btn-close").onclick=()=>{const gs=[],cur=[];for(let i=0;i<32;i++){if(sl[i])cur.push(sl[i]);else if(cur.length){gs.push([...cur]);cur.length=0;}}if(cur.length)gs.push([...cur]);s.emit("close",{room:tid,gs,rack:sl});};
+s.on("gs",st=>{locOn=!!st.on;if(st.timeLeft!==undefined)locTime=st.timeLeft;myT=Boolean(st.on&&st.turn&&!st.spec);dr=!!st.dr;hasTop=!!st.top;$("dbl-badge").classList.toggle("hidden",!st.dbl);$("turn-lbl").innerText=st.on?("Mută: "+st.turnName):"În așteptare";$("deck-cnt").innerText=st.dc;setSlotTile($("atu-slot"),st.atu);const meIdx=st.ps.findIndex(p=>p.u===myU);const ord=meIdx===-1?st.ps:st.ps.slice(meIdx).concat(st.ps.slice(0,meIdx));$("hud-scores").innerText=st.ps.map(p=>p.u+": "+p.pts+" pct").join(" | ");["top","tr","left","right"].forEach(k=>$("seat-"+k).classList.add("hidden"));["cp-tl","cp-tr","cp-bl","cp-br"].forEach(k=>$(k).innerHTML="");if(ord[0]){$("seat-left").classList.remove("hidden");$("seat-left").innerText=ord[0].u+" ("+ord[0].cnt+")";if(ord[0].last)setSlotTile($("cp-br"),ord[0].last);}const n=ord.length,seats=n===2?["top"]:n===3?["right","tr"]:["right","tr","top"],pMap={right:"cp-tr",tr:"cp-tl",top:"cp-bl"};for(let i=1;i<n;i++){const k=seats[i-1],p=ord[i];if(k&&p){$("seat-"+k).classList.remove("hidden");$("seat-"+k).innerText=p.u+" ("+p.cnt+")";if(p.last)setSlotTile($(pMap[k]),p.last);}}const mta=$("my-turn-arrow");if(!st.on)mta.classList.add("hidden");else{mta.classList.remove("hidden","pos-left","pos-top","pos-right","pos-tr");const act=["left",...seats].find((k,idx)=>ord[idx]&&ord[idx].u===st.turnName)||"left";mta.classList.add("pos-"+act);mta.innerText=(act==="left"||act==="top")?"⬅️":"➡️";}if(st.top&&myT&&!dr)setSlotTile($("cp-bl"),st.top);$("ready-box").classList.toggle("hidden",st.on||st.spec||st.ps.length<2);$("stric-box").classList.toggle("hidden",!st.stricVote);if(st.stricVote)$("stric-txt").innerText=st.stricVote.by+" cere Stric Joc ("+st.stricVote.left+"s)";if(st.win){$("joker-pop").classList.remove("hidden");$("win-txt").innerText="🏆 "+st.win;const wt=$("win-tiles");wt.style.cssText="margin:8px auto;background:#8a4516;padding:6px;border-radius:10px;border-left:12px solid #141416;border-right:12px solid #141416;max-width:94vw;overflow-x:auto";wt.innerHTML="";const board=Array.isArray(st.winRack)&&st.winRack.length===32?st.winRack:(()=>{const b=new Array(32).fill(null);let ix=0;(st.winGs||[]).forEach(g=>{g.forEach(t=>{if(ix<32)b[ix++]=t;});ix++;});return b;})();for(let r=0;r<2;r++){const rd=document.createElement("div");rd.style.cssText="display:grid;grid-template-columns:repeat(16,minmax(24px,34px));gap:2px;background:#592b0c;padding:2px;margin-bottom:3px";for(let c=0;c<16;c++){const t=board[r*16+c],cl=document.createElement("div");cl.style.cssText="height:42px;display:flex;align-items:center;justify-content:center";if(t){const te=makeTileEl(t);te.style.cssText="width:100%!important;height:40px!important";cl.appendChild(te);}rd.appendChild(cl);}wt.appendChild(rd);}}let chg=false;const ids=new Set(st.h.map(t=>t.id));for(let i=0;i<32;i++)if(sl[i]&&!ids.has(sl[i].id)){sl[i]=null;chg=true;}const cur=new Set(sl.filter(Boolean).map(t=>t.id));st.h.forEach(t=>{if(!cur.has(t.id)){const e=sl.findIndex(x=>x===null);if(e!==-1){sl[e]=t;chg=true;}}});if(chg)rb();});
+function rb(){const r0=$("row-0"),r1=$("row-1");if(!r0.children.length){for(let i=0;i<32;i++){const se=document.createElement("div");se.className="slot";se.dataset.idx=i;se.ondragover=e=>e.preventDefault();se.ondrop=e=>{e.preventDefault();const ix=+se.dataset.idx;if(dragIdx!==null&&dragIdx!==ix){[sl[ix],sl[dragIdx]]=[sl[dragIdx],sl[ix]];dragIdx=null;sel=null;rb();}};se.onclick=()=>{const ix=+se.dataset.idx;if(sel!==null&&!sl[ix]){[sl[ix],sl[sel]]=[sl[sel],sl[ix]];sel=null;rb();}};(i<16?r0:r1).appendChild(se);}}const slots=[...r0.children,...r1.children];for(let i=0;i<32;i++){const se=slots[i],t=sl[i];if(!t){se.innerHTML="";continue;}se.innerHTML="";const d=makeTileEl(t);if(sel===i)d.classList.add("selected");d.draggable=true;d.ondragstart=()=>{dragIdx=i;};d.onclick=e=>{e.stopPropagation();if(sel===null){sel=i;rb();}else if(sel===i){sel=null;rb();}else{[sl[i],sl[sel]]=[sl[sel],sl[i]];sel=null;rb();}};d.ondblclick=()=>{sel=null;s.emit("disc",{room:tid,tid:t.id});};d.ontouchstart=e=>{if(e.touches.length===1){tStart=i;tMov=false;}};d.ontouchmove=e=>{if(tStart===null)return;e.preventDefault();const tch=e.touches[0];if(!tMov){tMov=true;if(gh)gh.remove();gh=d.cloneNode(true);gh.id="drag-ghost";document.body.appendChild(gh);}gh.style.left=tch.clientX+"px";gh.style.top=tch.clientY+"px";};d.ontouchend=e=>{if(tStart===null)return;const fr=tStart;tStart=null;if(tMov){e.preventDefault();if(gh){gh.remove();gh=null;}const tch=e.changedTouches[0],el=document.elementFromPoint(tch.clientX,tch.clientY);if(el&&el.closest("#cp-br")){sel=null;s.emit("disc",{room:tid,tid:t.id});return;}const ts=el?el.closest(".slot"):null;if(ts){const to=+ts.dataset.idx;if(to!==fr){[sl[to],sl[fr]]=[sl[fr],sl[to]];sel=null;rb();}}}};se.appendChild(d);}}
+</script>
+</body>
+</html>
