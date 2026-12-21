@@ -329,3 +329,4 @@ io.on('connection', s => {
 });
 
 server.listen(process.env.PORT || 3000, () => console.log('GATA PE http://localhost:3000'));
+const SB_URL = process.env.SUPABASE_URL || 'https://supabase.co';
