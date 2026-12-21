@@ -151,7 +151,6 @@ function valid(g, atu) {
   }
   return false;
 }
-
 function sendL(s) {
   const u = s.data.u, ud = u ? Reflect.get(users, u) : null;
   if (!u || !ud) return;
@@ -211,6 +210,27 @@ setInterval(() => {
     t.timeLeft = (t.timeLeft || 40) - 1;
     if (t.timeLeft <= 0) {
       const p = t.ps.at(t.ti);
+      if (p) { if (!t.dr && t.d.length) { p.h.push(t.d.pop()); t.dr = true; } if (p.h.length) { const tile = p.h.pop(); p.last = tile; t.p.push(tile); } p.firstTurn = false; t.dr = false; t.ti = (t.ti + 1) % t.ps.length; t.timeLeft = 40; }
+    }
+    bc(r);
+  });
+}, 1000);
+
+function bc(r) {
+  const t = tables.get(r);
+  if (!t) return;
+  const rCnt = t.ps.filter(x => x.ready).length, curP = t.ps.at(t.ti);
+  const base = {
+    ps: t.ps.map(x => ({ n: x.u, c: x.h.length, pts: (Reflect.get(users, x.u) || {}).pts || 0, last: x.last || null, ready: !!x.ready })),
+    dc: t.d.length, target: t.target || 5, scores: t.scores || {},
+    on: t.on, isDouble: !!t.jokerAtuDouble, stricVote: t.stricVote,
+    shuffling: !!t.shuffling, shuffleLeft: t.shuffleLeft || 0,
+    readyCount: rCnt, timeLeft: t.timeLeft || 40, win: t.win, winRack: t.winRack || null, winGs: t.winGs || null, dr: t.dr,
+    cur: curP ? curP.u : '', top: t.p.length ? t.p.at(t.p.length - 1) : null, atu: t.atu || null
+  };
+  t.ps.forEach((p, i) => { const s = io.sockets.sockets.get(p.sid); if (s) s.emit('gs', { ...base, turn: t.on && t.ti === i, myReady: !!p.ready, spec: false, h: p.h }); });
+  (t.specs || new Array()).forEach(sp => { const s = io.sockets.sockets.get(sp.sid); if (s) s.emit('gs', { ...base, turn: false, myReady: false, spec: true, h: new Array() }); });
+}
 io.on('connection', s => {
   s.on('googleAuth', ({ email, name }) => {
     const em = (email || '').trim().toLowerCase();
@@ -292,5 +312,4 @@ io.on('connection', s => {
     save(); bcastL(); bc(room);
   });
 });
-
 server.listen(process.env.PORT || 3000, () => console.log('GATA PE http://localhost:3000'));
