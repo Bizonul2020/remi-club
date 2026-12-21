@@ -575,4 +575,41 @@ s.on('drawD', r => {
 });
 
 server.listen(process.env.PORT || 3000, () => console.log('GATA PE http://localhost:3000'));
+  s.on('drawP', r => { const t = tables.get(r); if (!t || !t.on) return; const p = t.ps.at(t.ti); if (p && p.sid === s.id && !t.dr && t.p.length) { p.h.push(t.p.pop()); t.dr = true; bc(r); } });
+  s.on('disc', ({ room, tid }) => { const t = tables.get(room); if (!t || !t.on) return; const p = t.ps.at(t.ti); if (!p || p.sid !== s.id || !t.dr) return; const i = p.h.findIndex(x => x.id === tid); if (i !== -1) { const tile = p.h.splice(i, 1).at(0); p.last = tile; t.p.push(tile); p.firstTurn = false; t.dr = false; t.ti = (t.ti + 1) % t.ps.length; t.timeLeft = 40; bc(room); } });
+  s.on('close', ({ room, gs, rack }) => {
+    const t = tables.get(room); if (!t || !t.on) return; const p = t.ps.at(t.ti); if (!p || p.sid !== s.id || !t.dr) return s.emit('err', 'Doar pe rândul tău cu 15 piese!');
+    if (gs.reduce((a, b) => a + b.length, 0) !== 15) return s.emit('err', 'Ai nevoie de 15 piese!');
+    const optLaFel = gs.some(g => g.length >= 8 && new Set(g.filter(x => !isW(x, t.atu)).map(x => x.n)).size <= 1);
+    const pairs = gs.filter(g => g.length === 2), singles = gs.filter(g => g.length === 1), formGroups = gs.filter(g => g.length >= 3);
+    const isPairOk = g => isW(g.at(0), t.atu) || isW(g.at(1), t.atu) || (g.at(0).n === g.at(1).n && g.at(0).c === g.at(1).c);
+    const fourDubleFirstHand = Boolean(p.firstTurn && pairs.length >= 4 && pairs.every(isPairOk));
+    const dubleWin = pairs.length === 7 && singles.length === 1 && pairs.every(isPairOk);
+    const culHandWin = singles.length === 1 && isAllSameColorHand(formGroups, t.atu);
+    const formWin = culHandWin || (singles.length === 1 && formGroups.reduce((a, b) => a + b.length, 0) === 14 && formGroups.every(g => valid(g, t.atu)));
+    if (!optLaFel && !dubleWin && !fourDubleFirstHand && !formWin) return s.emit('err', 'Formații invalide!');
+    t.on = false;
+    const base = t.target || 5, isMoz = formGroups.some(g => isMozaic(g)), isCul = Boolean(culHandWin);
+    const hasJ = gs.filter(g => g.length >= 2).some(g => g.some(x => x.c === 'joker'));
+    const allSame = formGroups.length >= 3 && formGroups.every(g => { const nj = g.filter(x => !isW(x, t.atu)); return nj.length > 0 && nj.every(x => x.n === nj.at(0).n); });
+    const isGrand = formGroups.length >= 3 && formGroups.every(g => { const nj = g.filter(x => !isW(x, t.atu)); return g.length >= 4 && nj.length > 0 && nj.every(x => x.n === nj.at(0).n); });
+    const isBete = allSame && !isGrand, firstSingle = singles.at(0), free = firstSingle ? firstSingle.at(0) : null, closedJ = Boolean(free && free.c === 'joker');
+    let mult = 1, tip = 'MINIM';
+    if (isCul || isGrand || dubleWin || fourDubleFirstHand || optLaFel) { mult = 6; tip = isCul ? 'SPECIAL (Culoare)' : isGrand ? 'SPECIAL (Grand Careu)' : dubleWin ? 'SPECIAL (7 Duble)' : fourDubleFirstHand ? 'SPECIAL (4 Duble la prima mână)' : 'SPECIAL (8 la fel)'; }
+    else if (isBete || closedJ) { mult = 3; tip = isBete ? 'MAXIM (Bețe)' : 'JOKER PE LIBER (15)'; }
+    else if (!hasJ) { mult = 2; tip = isMoz ? 'MEDIUM (Mozaic curat)' : 'MEDIUM (Curat)'; }
+    const isDub = Boolean(t.jokerAtuDouble), fMult = isDub ? mult * 2 : mult;
+    if (isDub) tip += ' + JOC DUBLU (x2)';
+    const handPts = base * fMult;
+    Reflect.set(t.scores, p.u, (Reflect.get(t.scores, p.u) || 0) + handPts);
+    let tot = 0;
+    t.ps.forEach(opp => { if (opp.u !== p.u) { const ou = Reflect.get(users, opp.u); const pl = Math.min((ou && ou.pts) || 0, handPts); if (ou) ou.pts = (ou.pts || 0) - pl; tot += pl; } });
+    const winU = Reflect.get(users, p.u);
+    if (winU) winU.pts = (winU.pts || 0) + tot;
+    if (closedJ) t.stricDouble = true;
+    t.winRack = Array.isArray(rack) ? rack : null; t.winGs = gs; t.win = p.u + ' — ' + tip + ' (' + handPts + '/jucător) | Încasat: +' + tot + '!';
+    save(); bcastL(); bc(room);
+  });
+});
 
+server.listen(process.env.PORT || 3000, () => console.log('GATA PE http://localhost:3000'));
