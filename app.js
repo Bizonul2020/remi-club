@@ -13,9 +13,10 @@ app.get('/', (req, res) => { res.set('Cache-Control', 'no-store, no-cache, must-
 app.get('/manifest.json', (q, r) => r.json({ id: '/', name: 'Remi Club', short_name: 'Remi Club', start_url: '/', display: 'fullscreen', orientation: 'landscape', background_color: '#8c7762', theme_color: '#18181b' }));
 app.get('/sw.js', (q, r) => { r.type('application/javascript'); r.send('self.addEventListener("fetch",()=>{});'); });
 app.get('/status-db', (q, r) => r.json({ status: lastDbStatus, conturi: Object.keys(users) }));
+
 const DB = __dirname + '/db.json';
-const SB_URL = process.env.SUPABASE_URL || 'https://supabase.co';
-const SB_URL = process.env.SUPABASE_URL || 'https://supabase.co';
+const SB_URL = process.env.SUPABASE_URL || ('https://' + 'gykjzfrtodfuegtggszn' + '.supabase.co');
+const SB_KEY = process.env.SUPABASE_KEY || 'sb_publishable_uL4pn61wyKmbaKdWD5M4aw_70jpMZoi';
 let users = {};
 if (fs.existsSync(DB)) { try { users = JSON.parse(fs.readFileSync(DB, 'utf8')).users || {}; } catch (e) {} }
 const hash = (p, s) => crypto.scryptSync(p, s, 32).toString('hex');
@@ -232,7 +233,7 @@ function bc(r) {
 io.on('connection', s => {
   s.on('googleAuth', ({ email, name }) => {
     const em = (email || '').trim().toLowerCase();
-    if (!em) return s.emit('err', 'Nu s-a putut citi contul Google!');
+    if (!em) return s.emit('err', 'Nu s-a putut citi contul Google/Apple!');
     if (em === ADM_EMAIL) { s.data.u = ADM_USER; ensureAdmin(); save(); bcastL(); sendL(s); return; }
     let found = Object.keys(users).find(k => (Reflect.get(users, k).email || '').toLowerCase() === em);
     if (!found) {
@@ -244,23 +245,6 @@ io.on('connection', s => {
       save(); bcastL();
     }
     s.data.u = found; sendL(s);
-  });
-  s.on('auth', ({ u, p, mode }) => {
-    if (!u || !p || u.length < 3 || p.length < 4) return s.emit('err', 'Nume min 3, parolă min 4!');
-    if (mode === 'register') {
-      if (Reflect.get(users, u)) return s.emit('err', 'Acest nume este deja folosit!');
-      const salt = crypto.randomBytes(16).toString('hex');
-      const adm = !Object.keys(users).length;
-      Reflect.set(users, u, { hash: hash(p, salt), salt, adm, pts: 0, approved: adm });
-      save(); bcastL();
-    } else {
-      const fk = Object.keys(users).find(k => k.toLowerCase() === u.toLowerCase() || (Reflect.get(users, k).email || '').toLowerCase() === u.toLowerCase());
-      const ud = fk ? Reflect.get(users, fk) : null;
-      if (!ud) return s.emit('err', 'Cont inexistent!');
-      if (hash(p, ud.salt) !== ud.hash) return s.emit('err', 'Parolă greșită!');
-      u = fk;
-    }
-    s.data.u = u; sendL(s);
   });
   s.on('getLobby', () => sendL(s));
   s.on('approveUser', ({ tu, pts }) => { const u = s.data.u, ud = u ? Reflect.get(users, u) : null, td = Reflect.get(users, tu); if (!ud || !ud.adm || !td) return; td.approved = true; td.pts = Math.max(0, (td.pts || 0) + (+pts || 0)); save(); bcastL(); });
