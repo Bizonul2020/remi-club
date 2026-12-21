@@ -13,10 +13,9 @@ app.get('/', (req, res) => { res.set('Cache-Control', 'no-store, no-cache, must-
 app.get('/manifest.json', (q, r) => r.json({ id: '/', name: 'Remi Club', short_name: 'Remi Club', start_url: '/', display: 'fullscreen', orientation: 'landscape', background_color: '#8c7762', theme_color: '#18181b' }));
 app.get('/sw.js', (q, r) => { r.type('application/javascript'); r.send('self.addEventListener("fetch",()=>{});'); });
 app.get('/status-db', (q, r) => r.json({ status: lastDbStatus, conturi: Object.keys(users) }));
-
 const DB = __dirname + '/db.json';
 const SB_URL = process.env.SUPABASE_URL || 'https://supabase.co';
-const SB_KEY = process.env.SUPABASE_KEY || 'sb_publishable_uL4pn61wyKmbaKdWD5M4aw_70jpMZoi';
+const SB_URL = process.env.SUPABASE_URL || 'https://supabase.co';
 let users = {};
 if (fs.existsSync(DB)) { try { users = JSON.parse(fs.readFileSync(DB, 'utf8')).users || {}; } catch (e) {} }
 const hash = (p, s) => crypto.scryptSync(p, s, 32).toString('hex');
@@ -329,4 +328,3 @@ io.on('connection', s => {
 });
 
 server.listen(process.env.PORT || 3000, () => console.log('GATA PE http://localhost:3000'));
-const SB_URL = process.env.SUPABASE_URL || 'https://supabase.co';
