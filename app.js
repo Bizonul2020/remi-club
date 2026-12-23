@@ -67,7 +67,6 @@ async function loadCloudUsers() {
   } catch (e) { lastDbStatus = 'EROARE LOAD: ' + e.message; }
 }
 loadCloudUsers();
-
 const tables = new Map();
 Array.of(5, 10, 20).forEach((b, g) => {
   for (let i = 1; i <= 4; i++) {
@@ -178,7 +177,7 @@ function realStart(r, isReDeal = false) {
     t.ps.forEach(p => { const uo = Reflect.get(users, p.u); uo.pts = (uo.pts || 0) - 1; comision++; });
     if (admName) { const ao = Reflect.get(users, admName); ao.pts = (ao.pts || 0) + comision; }
   }
-  t.shuffling = false; t.d = deck(); t.atu = t.d.pop();
+  t.shuffling = false; t.d = deck(); t.atu = t.d.pop(); t.tookAtu = false;
   t.jokerAtuDouble = Boolean((t.atu && t.atu.c === 'joker') || t.stricDouble);
   t.stricDouble = false; t.p = new Array(); t.win = ''; t.winGs = null; t.winRack = null; t.stricVote = null;
   if (!isReDeal) t.dealer = t.dealer === undefined ? 0 : (t.dealer + 1) % t.ps.length;
@@ -210,7 +209,7 @@ setInterval(() => {
     t.timeLeft = (t.timeLeft || 40) - 1;
     if (t.timeLeft <= 0) {
       const p = t.ps.at(t.ti);
-      if (p) { if (!t.dr && t.d.length) { p.h.push(t.d.pop()); t.dr = true; } if (p.h.length) { const tile = p.h.pop(); p.last = tile; t.p.push(tile); } p.firstTurn = false; t.dr = false; t.ti = (t.ti + 1) % t.ps.length; t.timeLeft = 40; }
+      if (p) { if (!t.dr && t.d.length) { p.h.push(t.d.pop()); t.dr = true; } if (p.h.length) { const tile = p.h.pop(); p.last = tile; t.p.push(tile); } p.firstTurn = false; t.dr = false; t.tookAtu = false; t.ti = (t.ti + 1) % t.ps.length; t.timeLeft = 40; }
     }
     bc(r);
   });
@@ -267,17 +266,21 @@ io.on('connection', s => {
   s.on('ansStric', ({ room, ans }) => { const t = tables.get(room), u = s.data.u; if (!t || !t.on || !t.stricVote || !t.ps.some(x => x.u === u)) return; if (!ans) { t.stricVote = null; bc(room); return; } if (!t.stricVote.yes.includes(u)) t.stricVote.yes.push(u); if (t.stricVote.yes.length >= t.ps.length) { t.on = false; t.stricVote = null; t.stricDouble = true; triggerShuffle(room, true); } else bc(room); });
   s.on('drawAtu', r => {
     const t = tables.get(r); if (!t || !t.on || !t.atu) return; const p = t.ps.at(t.ti); if (!p || p.sid !== s.id || t.dr || p.h.length !== 14) return;
-    const a = t.atu, all = Array.from(p.h).concat(a), jks = all.filter(x => isW(x, t.atu)).length, nonJ = all.filter(x => !isW(x, t.atu));
+    const cand = Object.assign({}, t.atu, { wasAtu: true });
+    const all = Array.from(p.h).concat(cand), jks = all.filter(x => isW(x, t.atu)).length, nonJ = all.filter(x => !isW(x, t.atu));
     let canCul = false; Array.of('red', 'blue', 'black', 'yellow').forEach(col => { if (nonJ.filter(x => x.c === col).length + jks >= 14) canCul = true; });
     const pm = new Map(); nonJ.forEach(x => { const k = x.c + '_' + x.n; pm.set(k, (pm.get(k) || 0) + 1); }); let pairs = 0; pm.forEach(v => pairs += Math.floor(v / 2));
-    const canDub = p.h.some(x => x.c === a.c && x.n === a.n) && (pairs + jks) >= 7;
-    const nm = new Map(); nonJ.forEach(x => nm.set(x.n, (nm.get(x.n) || 0) + 1)); let car = 0, jl = jks, has8 = false; nm.forEach(v => { if (v + jks >= 8) has8 = true; if (v >= 4) car++; else if (v + jl >= 4) { jl -= (4 - v); car++; } });
-    if (!canCul && !canDub && !(has8 || car >= 3)) return s.emit('err', 'Poți lua Atu-ul DOAR dacă închizi 100% acum!');
-    t.atu.wasAtu = true; p.h.push(t.atu); t.atu = null; t.dr = true; bc(r);
+    const can7Dub = (pairs + jks) >= 7;
+    const can4DubFirst = Boolean(p.firstTurn && (pairs + jks) >= 4);
+    const nm = new Map(); nonJ.forEach(x => nm.set(x.n, (nm.get(x.n) || 0) + 1)); let car = 0, ter = 0, jl = jks, has8 = false;
+    nm.forEach(v => { if (v + jks >= 8) has8 = true; if (v >= 4) car++; else if (v + jl >= 4) { jl -= (4 - v); car++; } else if (v === 3) ter++; else if (v + jl >= 3) { jl -= (3 - v); ter++; } });
+    const canGrand = (car >= 3 && (car + ter) >= 4) || has8;
+    if (!canCul && !can7Dub && !can4DubFirst && !canGrand) return s.emit('err', 'Atu-ul se poate lua DOAR la Grand Careu, 7 Duble, Culoare sau 4 Duble la prima mână!');
+    t.atu.wasAtu = true; t.tookAtu = true; p.h.push(t.atu); t.atu = null; t.dr = true; bc(r);
   });
-  s.on('drawD', r => { const t = tables.get(r); if (!t || !t.on) return; const p = t.ps.at(t.ti); if (p && p.sid === s.id && !t.dr && t.d.length) { p.h.push(t.d.pop()); t.dr = true; bc(r); } });
-  s.on('drawP', r => { const t = tables.get(r); if (!t || !t.on) return; const p = t.ps.at(t.ti); if (p && p.sid === s.id && !t.dr && t.p.length) { p.h.push(t.p.pop()); t.dr = true; bc(r); } });
-  s.on('disc', ({ room, tid }) => { const t = tables.get(room); if (!t || !t.on) return; const p = t.ps.at(t.ti); if (!p || p.sid !== s.id || !t.dr) return; const i = p.h.findIndex(x => x.id === tid); if (i !== -1) { const tile = p.h.splice(i, 1).at(0); p.last = tile; t.p.push(tile); p.firstTurn = false; t.dr = false; t.ti = (t.ti + 1) % t.ps.length; t.timeLeft = 40; bc(room); } });
+  s.on('drawD', r => { const t = tables.get(r); if (!t || !t.on) return; const p = t.ps.at(t.ti); if (p && p.sid === s.id && !t.dr && t.d.length) { t.tookAtu = false; p.h.push(t.d.pop()); t.dr = true; bc(r); } });
+  s.on('drawP', r => { const t = tables.get(r); if (!t || !t.on) return; const p = t.ps.at(t.ti); if (p && p.sid === s.id && !t.dr && t.p.length) { t.tookAtu = false; p.h.push(t.p.pop()); t.dr = true; bc(r); } });
+  s.on('disc', ({ room, tid }) => { const t = tables.get(room); if (!t || !t.on) return; const p = t.ps.at(t.ti); if (!p || p.sid !== s.id || !t.dr) return; if (t.tookAtu) return s.emit('err', 'Ai luat Atu-ul — ești obligat să apeși ÎNCHIDE JOCUL!'); const i = p.h.findIndex(x => x.id === tid); if (i !== -1) { const tile = p.h.splice(i, 1).at(0); p.last = tile; t.p.push(tile); p.firstTurn = false; t.dr = false; t.tookAtu = false; t.ti = (t.ti + 1) % t.ps.length; t.timeLeft = 40; bc(room); } });
   s.on('close', ({ room, gs, rack }) => {
     const t = tables.get(room); if (!t || !t.on) return; const p = t.ps.at(t.ti); if (!p || p.sid !== s.id || !t.dr) return s.emit('err', 'Doar pe rândul tău cu 15 piese!');
     if (gs.reduce((a, b) => a + b.length, 0) !== 15) return s.emit('err', 'Ai nevoie de 15 piese!');
@@ -289,7 +292,7 @@ io.on('connection', s => {
     const culHandWin = singles.length === 1 && isAllSameColorHand(formGroups, t.atu);
     const formWin = culHandWin || (singles.length === 1 && formGroups.reduce((a, b) => a + b.length, 0) === 14 && formGroups.every(g => valid(g, t.atu)));
     if (!optLaFel && !dubleWin && !fourDubleFirstHand && !formWin) return s.emit('err', 'Formații invalide!');
-    t.on = false;
+    t.on = false; t.tookAtu = false;
     const base = t.target || 5, isMoz = formGroups.some(g => isMozaic(g)), isCul = Boolean(culHandWin);
     const hasJ = gs.filter(g => g.length >= 2).some(g => g.some(x => x.c === 'joker'));
     const allSame = formGroups.length >= 3 && formGroups.every(g => { const nj = g.filter(x => !isW(x, t.atu)); return nj.length > 0 && nj.every(x => x.n === nj.at(0).n); });
@@ -312,4 +315,5 @@ io.on('connection', s => {
     save(); bcastL(); bc(room);
   });
 });
+
 server.listen(process.env.PORT || 3000, () => console.log('GATA PE http://localhost:3000'));
