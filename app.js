@@ -39,8 +39,8 @@ const sbHeaders = () => {
   return h;
 };
 
-let lastDbStatus = 'Neincercat';
-const save = async () => {
+let lastDbStatus = 'Neincercat', cloudLoaded = false;
+const save = async () => { if (!cloudLoaded) return;
   ensureAdmin();
   try { fs.writeFileSync(DB, JSON.stringify({ users }, null, 2)); } catch (e) {}
   if (SB_URL && SB_KEY) {
@@ -64,7 +64,7 @@ async function loadCloudUsers() {
     if (Array.isArray(rows) && rows.at(0) && rows.at(0).data) users = rows.at(0).data;
     ensureAdmin();
     await save();
-  } catch (e) { lastDbStatus = 'EROARE LOAD: ' + e.message; }
+  } catch (e) { lastDbStatus = 'EROARE LOAD: ' + e.message; } finally { cloudLoaded = true; }
 }
 loadCloudUsers();
 const tables = new Map();
